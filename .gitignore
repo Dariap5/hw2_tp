@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+*.ipynb_checkpoints/
+.DS_Store
+*.ipynb
+build_git_history.sh
