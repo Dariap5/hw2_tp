@@ -27,3 +27,45 @@ class Ingredient:
         if self.name == other.name and self.unit == other.unit:
             return True
         return False
+
+
+class Recipe:
+    def __init__(self, title, ingredients=None):
+        self.title = title
+        if ingredients == None:
+            self.ingredients = []
+        else:
+            self.ingredients = ingredients
+
+    def add_ingredient(self, ingredient):
+        for i in range(len(self.ingredients)):
+            if self.ingredients[i].name == ingredient.name and self.ingredients[i].unit == ingredient.unit:
+                self.ingredients[i].quantity = self.ingredients[i].quantity + ingredient.quantity
+                return
+        self.ingredients.append(ingredient)
+
+    @staticmethod
+    def is_valid_ratio(ratio):
+        if type(ratio) == int or type(ratio) == float:
+            if ratio > 0:
+                return True
+        return False
+
+    def scale(self, ratio):
+        if Recipe.is_valid_ratio(ratio) == False:
+            raise ValueError()
+        new_ings = []
+        for ing in self.ingredients:
+            new_q = ing.quantity * ratio
+            new_ings.append(Ingredient(ing.name, new_q, ing.unit))
+        new_recipe = Recipe(self.title, new_ings)
+        return new_recipe
+
+    def __len__(self):
+        return len(self.ingredients)
+
+    def __str__(self):
+        s = self.title
+        for ing in self.ingredients:
+            s = s + "\n" + str(ing)
+        return s
