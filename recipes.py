@@ -82,3 +82,47 @@ class DietaryRecipe(Recipe):
 
     def __str__(self):
         return "[" + self.diet_type + "] " + super().__str__()
+
+
+class ShoppingList:
+    def __init__(self):
+        self._items = []
+
+    def add_recipe(self, recipe, portions):
+        if portions <= 0:
+            raise ValueError("Количество порций должно быть положительным")
+        scaled = recipe.scale(portions)
+        for ing in scaled.ingredients:
+            self._items.append((ing, recipe.title))
+
+    def remove_recipe(self, title):
+        temp = []
+        for tup in self._items:
+            if tup[1] != title:
+                temp.append(tup)
+        self._items = temp
+
+    def get_list(self):
+        d = {}
+        for tup in self._items:
+            ing = tup[0]
+            key = (ing.name, ing.unit)
+            if key in d:
+                d[key] = d[key] + ing.quantity
+            else:
+                d[key] = ing.quantity
+
+        res = []
+        for key in d:
+            name = key[0]
+            unit = key[1]
+            q = d[key]
+            res.append(Ingredient(name, q, unit))
+
+        res.sort(key=lambda x: x.name)
+        return res
+
+    def __add__(self, other):
+        result = ShoppingList()
+        result._items = list(self._items) + list(other._items)
+        return result
