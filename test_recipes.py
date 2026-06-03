@@ -1,4 +1,4 @@
-from recipes import Ingredient, Recipe
+from recipes import Ingredient, Recipe, ShoppingList
 
 
 def test_ingredient_create():
@@ -75,3 +75,57 @@ def test_recipe_len():
     r.add_ingredient(Ingredient("Мясо", 200, "г"))
     r.add_ingredient(Ingredient("Рис", 50, "г"))
     assert len(r) == 2
+
+
+def test_add_recipe():
+    sl = ShoppingList()
+    r = Recipe("Омлет")
+    r.add_ingredient(Ingredient("Яйца", 2, "шт"))
+    sl.add_recipe(r, 2)
+    assert sl._items[0][0].quantity == 4.0
+
+
+def test_add_recipe_bad_portions():
+    sl = ShoppingList()
+    r = Recipe("Суп")
+    try:
+        sl.add_recipe(r, 0)
+        assert False
+    except ValueError:
+        pass
+
+
+def test_remove_recipe():
+    sl = ShoppingList()
+    r1 = Recipe("Салат")
+    r1.add_ingredient(Ingredient("Помидор", 1, "шт"))
+    r2 = Recipe("Суп")
+    r2.add_ingredient(Ingredient("Картофель", 3, "шт"))
+    sl.add_recipe(r1, 1)
+    sl.add_recipe(r2, 1)
+    sl.remove_recipe("Салат")
+    assert len(sl._items) == 1
+
+
+def test_get_list():
+    sl = ShoppingList()
+    r1 = Recipe("Торт")
+    r1.add_ingredient(Ingredient("Мука", 200, "г"))
+    r2 = Recipe("Печенье")
+    r2.add_ingredient(Ingredient("Мука", 100, "г"))
+    sl.add_recipe(r1, 1)
+    sl.add_recipe(r2, 1)
+    lst = sl.get_list()
+    assert lst[0].quantity == 300.0
+
+
+def test_shopping_list_add():
+    sl1 = ShoppingList()
+    sl2 = ShoppingList()
+    r = Recipe("Блинчики")
+    r.add_ingredient(Ingredient("Молоко", 500, "мл"))
+    sl1.add_recipe(r, 1)
+    sl2.add_recipe(r, 1)
+    sl3 = sl1 + sl2
+    assert len(sl3._items) == 2
+    assert len(sl1._items) == 1
